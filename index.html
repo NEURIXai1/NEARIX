@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEARIx Control</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131822;
+      --border: #252e40;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 20px;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    button, a.btn {
+      background: var(--accent);
+      color: #061018;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button:hover, a.btn:hover {
+      background: var(--accent-hover);
+    }
+    a.btn.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    #status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--accent);
+      white-space: pre-wrap;
+    }
+    .links {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .links a {
+      color: var(--accent);
+      font-size: 13px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>NEARIx</h1>
+      <div class="sub">GitHub Actions Virtual Agent Controller</div>
+
+      <label for="title">명령 제목</label>
+      <input id="title" type="text" placeholder="예: 웹페이지 열어서 화면 캡처해줘" />
+
+      <label for="body">상세 지시 (선택)</label>
+      <textarea id="body" placeholder="원하는 URL이나 세부 조건을 입력하세요."></textarea>
+
+      <label for="token">GitHub Token (선택 - 입력 시 페이지에서 바로 Issue 생성)</label>
+      <input id="token" type="password" placeholder="토큰 미입력 시 GitHub Issue 작성 화면으로 이동" />
+
+      <div class="row">
+        <button id="sendBtn" type="button">명령 전송</button>
+        <a id="openIssueLink" class="btn secondary" href="https://github.com/NEURIXai1/NEARIX/issues/new" target="_blank" rel="noopener">이슈 창 열기</a>
+      </div>
+      <div id="status"></div>
+    </div>
+
+    <div class="card">
+      <div class="sub">바로가기</div>
+      <div class="links">
+        <a href="https://github.com/NEURIXai1/NEARIX/issues" target="_blank" rel="noopener">Issues 목록</a>
+        <a href="https://github.com/NEURIXai1/NEARIX/actions" target="_blank" rel="noopener">Actions 실행 로그</a>
+        <a href="https://github.com/NEURIXai1/NEARIX" target="_blank" rel="noopener">Repository</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER = "NEURIXai1";
+    const REPO = "NEARIX";
+
+    const titleEl = document.getElementById("title");
+    const bodyEl = document.getElementById("body");
+    const tokenEl = document.getElementById("token");
+    const statusEl = document.getElementById("status");
+    const sendBtn = document.getElementById("sendBtn");
+    const openIssueLink = document.getElementById("openIssueLink");
+
+    function updateIssueUrl() {
+      const t = encodeURIComponent(titleEl.value.trim());
+      const b = encodeURIComponent(bodyEl.value.trim());
+      openIssueLink.href = `https://github.com/${OWNER}/${REPO}/issues/new?title=${t}&body=${b}`;
+    }
+
+    titleEl.addEventListener("input", updateIssueUrl);
+    bodyEl.addEventListener("input", updateIssueUrl);
+
+    sendBtn.addEventListener("click", async () => {
+      const title = titleEl.value.trim();
+      const body = bodyEl.value.trim();
+      const token = tokenEl.value.trim();
+
+      if (!title) {
+        statusEl.textContent = "명령 제목을 입력하세요.";
+        return;
+      }
+
+      updateIssueUrl();
+
+      if (!token) {
+        window.open(openIssueLink.href, "_blank", "noopener");
+        statusEl.textContent = "토큰이 없어 GitHub Issue 작성 창을 열었습니다. 제출하면 NEARIx가 실행됩니다.";
+        return;
+      }
+
+      sendBtn.disabled = true;
+      statusEl.textContent = "GitHub Issue 생성 중...";
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/issues`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ title, body })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = `실패 (${res.status}): ${data.message || "오류"}`;
+        } else {
+          statusEl.textContent = `생성 완료 (#${data.number}): ${data.html_url}\nActions 탭에서 실행을 확인하세요.`;
+          titleEl.value = "";
+          bodyEl.value = "";
+          updateIssueUrl();
+        }
+      } catch (err) {
+        statusEl.textContent = `요청 오류: ${err.message}`;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
