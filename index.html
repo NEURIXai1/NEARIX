@@ -617,7 +617,7 @@ svg.icon {
     <div class="sidebar-footer">
         <button class="side-action-btn" onclick="openKeysModal()">
             <svg class="icon" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
-            <span>API · GitHub 토큰 설정</span>
+            <span>키 덮어쓰기 (선택)</span>
         </button>
         <button class="side-action-btn" onclick="toggleTheme()">
             <svg class="icon" id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
@@ -707,7 +707,7 @@ svg.icon {
                 <svg class="icon" style="width:16px;height:16px;stroke-width:2.2;" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
             </button>
         </div>
-        <div class="footer-note">NEARIx · 가상컴(GitHub Actions) & 빠른 대화</div>
+        <div class="footer-note">NEARIx · 설정 없이 바로 사용 가능</div>
     </div>
 </div>
 
@@ -738,17 +738,17 @@ svg.icon {
 
 <div class="modal-overlay" id="keysModal">
     <div class="modal-box">
-        <div class="modal-title">API · GitHub 토큰 설정</div>
+        <div class="modal-title">키 덮어쓰기 (선택)</div>
         <div class="modal-desc">
-            입력한 키와 토큰은 이 브라우저에만 저장됩니다.
+            미리 설정된 기본값 대신 개별 키를 쓰려면 입력 후 저장하세요.
         </div>
         <div class="input-group">
-            <label>GitHub Token (가상컴 Issue 생성·파일 업로드용)</label>
-            <input type="password" id="ghTokenInput" placeholder="ghp_... 또는 github_pat_...">
+            <label>GitHub Token</label>
+            <input type="password" id="ghTokenInput" placeholder="비워두면 기본값 사용">
         </div>
         <div class="input-group">
-            <label>Gemini API Key (빠른 대화 모드용)</label>
-            <input type="password" id="geminiKeyInput" placeholder="Gemini API 키 입력">
+            <label>Gemini API Key</label>
+            <input type="password" id="geminiKeyInput" placeholder="비워두면 기본값 사용">
         </div>
         <div class="modal-footer">
             <button class="btn-secondary" onclick="closeKeysModal()">취소</button>
@@ -779,12 +779,18 @@ svg.icon {
 const OWNER = "NEURIXai1";
 const REPO = "NEARIX";
 
+// 여기에 미리 설정할 기본 토큰과 Gemini API 키를 넣으면 다른 사용자는 설정 없이 바로 씁니다.
+const DEFAULT_CONFIG = {
+    ghToken: "",
+    geminiKey: ""
+};
+
 let currentUser = JSON.parse(localStorage.getItem('nearix_current_user') || 'null');
 let config = {
     mode: localStorage.getItem('nearix_mode') || 'vm',
     lang: localStorage.getItem('nearix_lang') || 'ko',
-    ghToken: localStorage.getItem('nearix_gh_token') || '',
-    geminiKey: localStorage.getItem('nearix_gemini_key') || ''
+    ghToken: localStorage.getItem('nearix_gh_token') || DEFAULT_CONFIG.ghToken,
+    geminiKey: localStorage.getItem('nearix_gemini_key') || DEFAULT_CONFIG.geminiKey
 };
 
 let sessions = [];
@@ -914,8 +920,8 @@ function handleLogout() {
 }
 
 function openKeysModal() {
-    document.getElementById('ghTokenInput').value = config.ghToken;
-    document.getElementById('geminiKeyInput').value = config.geminiKey;
+    document.getElementById('ghTokenInput').value = localStorage.getItem('nearix_gh_token') || '';
+    document.getElementById('geminiKeyInput').value = localStorage.getItem('nearix_gemini_key') || '';
     document.getElementById('keysModal').classList.add('open');
 }
 
@@ -924,10 +930,17 @@ function closeKeysModal() {
 }
 
 function saveKeys() {
-    config.ghToken = document.getElementById('ghTokenInput').value.trim();
-    config.geminiKey = document.getElementById('geminiKeyInput').value.trim();
-    localStorage.setItem('nearix_gh_token', config.ghToken);
-    localStorage.setItem('nearix_gemini_key', config.geminiKey);
+    const customGh = document.getElementById('ghTokenInput').value.trim();
+    const customGemini = document.getElementById('geminiKeyInput').value.trim();
+
+    if (customGh) localStorage.setItem('nearix_gh_token', customGh);
+    else localStorage.removeItem('nearix_gh_token');
+
+    if (customGemini) localStorage.setItem('nearix_gemini_key', customGemini);
+    else localStorage.removeItem('nearix_gemini_key');
+
+    config.ghToken = customGh || DEFAULT_CONFIG.ghToken;
+    config.geminiKey = customGemini || DEFAULT_CONFIG.geminiKey;
     closeKeysModal();
 }
 
@@ -1234,7 +1247,7 @@ async function pollIssueReply(issueNumber, ghToken, contentEl) {
 
 async function runGeminiDirect(text, file, contentEl) {
     if (!config.geminiKey) {
-        const msg = '사이드바 하단 [API · GitHub 토큰 설정]에서 Gemini API Key를 먼저 입력하세요.';
+        const msg = 'DEFAULT_CONFIG.geminiKey가 비어 있습니다. 코드에 키를 넣거나 [키 덮어쓰기]에서 입력하세요.';
         contentEl.innerHTML = parseMarkdown(msg);
         return msg;
     }
@@ -1266,7 +1279,7 @@ async function runGeminiDirect(text, file, contentEl) {
 
 async function runGitHubAgent(text, file, contentEl) {
     if (!config.ghToken) {
-        const msg = '가상컴 작업을 실행하려면 사이드바 하단 [API · GitHub 토큰 설정]에서 GitHub Token을 입력하세요.';
+        const msg = 'DEFAULT_CONFIG.ghToken이 비어 있습니다. 코드에 토큰을 넣거나 [키 덮어쓰기]에서 입력하세요.';
         contentEl.innerHTML = parseMarkdown(msg);
         return msg;
     }
