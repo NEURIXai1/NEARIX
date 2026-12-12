@@ -2,144 +2,276 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEARIx Control</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>NEARIx</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #131822;
-      --border: #252e40;
-      --text: #e6edf7;
+      --bg: #0a0d12;
+      --surface: #121721;
+      --surface-2: #19202e;
+      --border: #252f42;
+      --text: #eef3fb;
       --muted: #8b9bb4;
       --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
+      --accent-dark: #0284c7;
+      --user-bubble: #1d293d;
+      --danger: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    html, body {
+      height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-      padding: 24px 16px;
-      line-height: 1.5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .wrap {
-      max-width: 720px;
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 820px;
       margin: 0 auto;
-      display: grid;
-      gap: 16px;
     }
-    .card {
-      background: var(--panel);
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0.4px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    select, .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
     }
-    h1 {
-      font-size: 20px;
-      letter-spacing: 0.5px;
+    .chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      border: 1px solid #2b3c59;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-meta {
+      font-size: 11px;
+      color: var(--muted);
       margin-bottom: 4px;
     }
-    .sub {
-      color: var(--muted);
-      font-size: 13px;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 14px;
-      margin-bottom: 6px;
-    }
-    input, textarea {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
+    .msg img {
+      max-width: 100%;
       border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-family: inherit;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+    .attachment-bar {
+      display: none;
+      padding: 8px 14px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--accent);
+    }
+    .attachment-bar.active { display: flex; }
+    .composer {
+      padding: 10px 12px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .input-row:focus-within {
+      border-color: var(--accent);
     }
     textarea {
-      min-height: 96px;
-      resize: vertical;
-    }
-    .row {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
-    button, a.btn {
-      background: var(--accent);
-      color: #061018;
+      flex: 1;
+      background: transparent;
       border: none;
+      color: var(--text);
+      font-size: 14.5px;
+      font-family: inherit;
+      resize: none;
+      max-height: 130px;
+      min-height: 24px;
+      line-height: 1.45;
+      outline: none;
+    }
+    .tool-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: none;
       cursor: pointer;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
-    button:hover, a.btn:hover {
-      background: var(--accent-hover);
+    .tool-btn:hover { background: var(--surface-2); color: var(--text); }
+    .tool-btn.recording { color: var(--danger); background: rgba(248,113,113,0.15); }
+    .send-btn {
+      background: var(--accent);
+      color: #051019;
+      border: none;
+      border-radius: 9px;
+      padding: 0 14px;
+      height: 34px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    a.btn.secondary {
-      background: transparent;
-      color: var(--text);
+    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
       border: 1px solid var(--border);
-      font-weight: 500;
-    }
-    #status {
-      margin-top: 12px;
-      font-size: 13px;
-      color: var(--accent);
-      white-space: pre-wrap;
-    }
-    .links {
-      display: flex;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      display: grid;
       gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 10px;
     }
-    .links a {
-      color: var(--accent);
+    .modal h2 { font-size: 16px; }
+    .modal label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .modal input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 10px;
       font-size: 13px;
-      text-decoration: none;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h1>NEARIx</h1>
-      <div class="sub">GitHub Actions Virtual Agent Controller</div>
-
-      <label for="title">명령 제목</label>
-      <input id="title" type="text" placeholder="예: 웹페이지 열어서 화면 캡처해줘" />
-
-      <label for="body">상세 지시 (선택)</label>
-      <textarea id="body" placeholder="원하는 URL이나 세부 조건을 입력하세요."></textarea>
-
-      <label for="token">GitHub Token (선택 - 입력 시 페이지에서 바로 Issue 생성)</label>
-      <input id="token" type="password" placeholder="토큰 미입력 시 GitHub Issue 작성 화면으로 이동" />
-
-      <div class="row">
-        <button id="sendBtn" type="button">명령 전송</button>
-        <a id="openIssueLink" class="btn secondary" href="https://github.com/NEURIXai1/NEARIX/issues/new" target="_blank" rel="noopener">이슈 창 열기</a>
+  <div class="app">
+    <header>
+      <div class="brand"><span class="dot"></span>NEARIx</div>
+      <div class="header-actions">
+        <select id="modeSelect" title="실행 모드">
+          <option value="vm">가상컴 작업 (GitHub)</option>
+          <option value="chat">빠른 대화 (직접 AI)</option>
+        </select>
+        <button id="settingsBtn" class="icon-btn" type="button">설정</button>
       </div>
-      <div id="status"></div>
+    </header>
+
+    <div id="chatBox" class="chat-box">
+      <div class="msg ai">
+        <div class="msg-meta">NEARIx</div>
+        무엇을 실행할까요? 파일/이미지 첨부(+)와 음성 입력(마이크)을 지원합니다.
+      </div>
     </div>
 
-    <div class="card">
-      <div class="sub">바로가기</div>
-      <div class="links">
-        <a href="https://github.com/NEURIXai1/NEARIX/issues" target="_blank" rel="noopener">Issues 목록</a>
-        <a href="https://github.com/NEURIXai1/NEARIX/actions" target="_blank" rel="noopener">Actions 실행 로그</a>
-        <a href="https://github.com/NEURIXai1/NEARIX" target="_blank" rel="noopener">Repository</a>
+    <div id="attachmentBar" class="attachment-bar">
+      <span id="attachmentName">첨부된 파일 없음</span>
+      <button id="clearFileBtn" class="tool-btn" type="button" style="width:24px;height:24px;font-size:14px;">✕</button>
+    </div>
+
+    <div class="composer">
+      <div class="input-row">
+        <input id="fileInput" type="file" hidden />
+        <button id="attachBtn" class="tool-btn" type="button" title="파일/이미지 첨부">+</button>
+        <textarea id="promptInput" rows="1" placeholder="NEARIx에게 명령 입력..."></textarea>
+        <button id="micBtn" class="tool-btn" type="button" title="음성 입력">🎤</button>
+        <button id="sendBtn" class="send-btn" type="button">전송</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>NEARIx 연결 설정</h2>
+      <div>
+        <label>GitHub Token (가상컴 실행·파일 업로드용)</label>
+        <input id="ghTokenInput" type="password" placeholder="ghp_... 또는 github_pat_..." />
+      </div>
+      <div>
+        <label>Gemini API Key (빠른 대화 모드용, 선택)</label>
+        <input id="geminiKeyInput" type="password" placeholder="AIza... 또는 AQ..." />
+      </div>
+      <div>
+        <label>사용자 이름 (가족 구분용, 선택)</label>
+        <input id="userNameInput" type="text" placeholder="예: 나, 엄마, 아빠" />
+      </div>
+      <div class="modal-actions">
+        <button id="closeModalBtn" class="icon-btn" type="button">닫기</button>
+        <button id="saveSettingsBtn" class="send-btn" type="button">저장</button>
       </div>
     </div>
   </div>
@@ -148,69 +280,262 @@
     const OWNER = "NEURIXai1";
     const REPO = "NEARIX";
 
-    const titleEl = document.getElementById("title");
-    const bodyEl = document.getElementById("body");
-    const tokenEl = document.getElementById("token");
-    const statusEl = document.getElementById("status");
+    const chatBox = document.getElementById("chatBox");
+    const promptInput = document.getElementById("promptInput");
+    const fileInput = document.getElementById("fileInput");
+    const attachBtn = document.getElementById("attachBtn");
+    const attachmentBar = document.getElementById("attachmentBar");
+    const attachmentName = document.getElementById("attachmentName");
+    const clearFileBtn = document.getElementById("clearFileBtn");
+    const micBtn = document.getElementById("micBtn");
     const sendBtn = document.getElementById("sendBtn");
-    const openIssueLink = document.getElementById("openIssueLink");
+    const modeSelect = document.getElementById("modeSelect");
 
-    function updateIssueUrl() {
-      const t = encodeURIComponent(titleEl.value.trim());
-      const b = encodeURIComponent(bodyEl.value.trim());
-      openIssueLink.href = `https://github.com/${OWNER}/${REPO}/issues/new?title=${t}&body=${b}`;
+    const settingsModal = document.getElementById("settingsModal");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+    const ghTokenInput = document.getElementById("ghTokenInput");
+    const geminiKeyInput = document.getElementById("geminiKeyInput");
+    const userNameInput = document.getElementById("userNameInput");
+
+    let attachedFile = null;
+
+    function loadSettings() {
+      ghTokenInput.value = localStorage.getItem("nearix_gh_token") || "";
+      geminiKeyInput.value = localStorage.getItem("nearix_gemini_key") || "";
+      userNameInput.value = localStorage.getItem("nearix_user_name") || "";
+    }
+    loadSettings();
+
+    settingsBtn.onclick = () => settingsModal.classList.add("open");
+    closeModalBtn.onclick = () => settingsModal.classList.remove("open");
+    saveSettingsBtn.onclick = () => {
+      localStorage.setItem("nearix_gh_token", ghTokenInput.value.trim());
+      localStorage.setItem("nearix_gemini_key", geminiKeyInput.value.trim());
+      localStorage.setItem("nearix_user_name", userNameInput.value.trim());
+      settingsModal.classList.remove("open");
+      addMessage("ai", "설정이 브라우저에 저장되었습니다.");
+    };
+
+    function addMessage(role, text, imageUrl = null) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = role === "user" ? (userNameInput.value.trim() || "나") : "NEARIx";
+      div.appendChild(meta);
+
+      const content = document.createElement("div");
+      content.textContent = text;
+      div.appendChild(content);
+
+      if (imageUrl) {
+        const img = document.createElement("img");
+        img.src = imageUrl;
+        div.appendChild(img);
+      }
+
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return content;
     }
 
-    titleEl.addEventListener("input", updateIssueUrl);
-    bodyEl.addEventListener("input", updateIssueUrl);
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 130) + "px";
+    });
 
-    sendBtn.addEventListener("click", async () => {
-      const title = titleEl.value.trim();
-      const body = bodyEl.value.trim();
-      const token = tokenEl.value.trim();
+    attachBtn.onclick = () => fileInput.click();
+    fileInput.onchange = () => {
+      if (fileInput.files && fileInput.files[0]) {
+        attachedFile = fileInput.files[0];
+        attachmentName.textContent = `첨부: ${attachedFile.name} (${Math.round(attachedFile.size / 1024)}KB)`;
+        attachmentBar.classList.add("active");
+      }
+    };
+    clearFileBtn.onclick = () => {
+      attachedFile = null;
+      fileInput.value = "";
+      attachmentBar.classList.remove("active");
+    };
 
-      if (!title) {
-        statusEl.textContent = "명령 제목을 입력하세요.";
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "ko-KR";
+      recognition.interimResults = false;
+
+      micBtn.onclick = () => {
+        try {
+          recognition.start();
+          micBtn.classList.add("recording");
+        } catch (e) {}
+      };
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        promptInput.value = (promptInput.value ? promptInput.value + " " : "") + transcript;
+        promptInput.dispatchEvent(new Event("input"));
+      };
+      recognition.onend = () => micBtn.classList.remove("recording");
+      recognition.onerror = () => micBtn.classList.remove("recording");
+    } else {
+      micBtn.onclick = () => addMessage("ai", "이 브라우저는 음성 인식을 지원하지 않습니다.");
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadFileToRepo(file, ghToken) {
+      const b64 = await fileToBase64(file);
+      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const path = `uploads/${safeName}`;
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${ghToken}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `upload: ${safeName}`,
+          content: b64
+        })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(`파일 업로드 실패: ${err.message}`);
+      }
+      return path;
+    }
+
+    async function pollIssueReply(issueNumber, ghToken, targetNode) {
+      for (let i = 0; i < 36; i++) {
+        await new Promise(r => setTimeout(r, 5000));
+        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/issues/${issueNumber}/comments`, {
+          headers: {
+            "Authorization": `Bearer ${ghToken}`,
+            "Accept": "application/vnd.github+json"
+          }
+        });
+        if (res.ok) {
+          const comments = await res.json();
+          if (comments.length > 0) {
+            const latest = comments[comments.length - 1];
+            targetNode.textContent = latest.body;
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return;
+          }
+        }
+        targetNode.textContent = `가상컴에서 NEARIx 작업 실행 중... (${(i + 1) * 5}초 경과)`;
+      }
+      targetNode.textContent = `시간 초과: GitHub Issues #${issueNumber} 또는 Actions 탭에서 직접 확인하세요.`;
+    }
+
+    async function handleQuickChat(text, file) {
+      const apiKey = localStorage.getItem("nearix_gemini_key");
+      if (!apiKey) {
+        addMessage("ai", "우측 상단 [설정]에서 Gemini API Key를 먼저 입력하세요.");
         return;
       }
-
-      updateIssueUrl();
-
-      if (!token) {
-        window.open(openIssueLink.href, "_blank", "noopener");
-        statusEl.textContent = "토큰이 없어 GitHub Issue 작성 창을 열었습니다. 제출하면 NEARIx가 실행됩니다.";
-        return;
+      const replyNode = addMessage("ai", "생각 중...");
+      const parts = [];
+      if (file) {
+        const b64 = await fileToBase64(file);
+        parts.push({ inline_data: { mime_type: file.type || "application/octet-stream", data: b64 } });
       }
-
-      sendBtn.disabled = true;
-      statusEl.textContent = "GitHub Issue 생성 중...";
+      if (text) parts.push({ text });
 
       try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: "당신은 간결하고 유능한 개인 AI 비서 NEARIx입니다." }] },
+            contents: [{ parts }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          replyNode.textContent = `API 오류: ${data.error?.message || res.status}`;
+        } else {
+          replyNode.textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || "(응답 없음)";
+        }
+      } catch (e) {
+        replyNode.textContent = `요청 실패: ${e.message}`;
+      }
+    }
+
+    async function handleVirtualPcTask(text, file) {
+      const ghToken = localStorage.getItem("nearix_gh_token");
+      const sender = localStorage.getItem("nearix_user_name");
+      if (!ghToken) {
+        addMessage("ai", "가상컴 작업을 바로 실행하려면 우측 상단 [설정]에서 GitHub Token을 입력하세요.");
+        return;
+      }
+      const statusNode = addMessage("ai", "가상컴 작업 요청 전송 중...");
+      try {
+        let uploadedPath = "";
+        if (file) {
+          statusNode.textContent = `첨부 파일(${file.name}) 업로드 중...`;
+          uploadedPath = await uploadFileToRepo(file, ghToken);
+        }
+
+        const title = (sender ? `[${sender}] ` : "") + (text.slice(0, 60) || `${file.name} 처리`);
+        const bodyLines = [];
+        if (text) bodyLines.push(text);
+        if (uploadedPath) bodyLines.push(`\n첨부 파일 경로: \`${uploadedPath}\` (저장소 루트 기준)`);
+
         const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/issues`, {
           method: "POST",
           headers: {
-            "Authorization": `Bearer ${token}`,
+            "Authorization": `Bearer ${ghToken}`,
             "Accept": "application/vnd.github+json",
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ title, body })
+          body: JSON.stringify({ title, body: bodyLines.join("\n") })
         });
-
-        const data = await res.json();
+        const issue = await res.json();
         if (!res.ok) {
-          statusEl.textContent = `실패 (${res.status}): ${data.message || "오류"}`;
-        } else {
-          statusEl.textContent = `생성 완료 (#${data.number}): ${data.html_url}\nActions 탭에서 실행을 확인하세요.`;
-          titleEl.value = "";
-          bodyEl.value = "";
-          updateIssueUrl();
+          statusNode.textContent = `작업 생성 실패: ${issue.message}`;
+          return;
         }
-      } catch (err) {
-        statusEl.textContent = `요청 오류: ${err.message}`;
-      } finally {
-        sendBtn.disabled = false;
+        statusNode.textContent = `가상컴 부팅 및 NEARIx 실행 대기 중 (#${issue.number})...`;
+        await pollIssueReply(issue.number, ghToken, statusNode);
+      } catch (e) {
+        statusNode.textContent = `오류: ${e.message}`;
       }
-    });
+    }
+
+    sendBtn.onclick = async () => {
+      const text = promptInput.value.trim();
+      const file = attachedFile;
+      if (!text && !file) return;
+
+      let previewUrl = null;
+      if (file && file.type.startsWith("image/")) {
+        previewUrl = URL.createObjectURL(file);
+      }
+      addMessage("user", text || `(파일 첨부: ${file.name})`, previewUrl);
+
+      promptInput.value = "";
+      promptInput.style.height = "auto";
+      clearFileBtn.onclick();
+      sendBtn.disabled = true;
+
+      if (modeSelect.value === "chat") {
+        await handleQuickChat(text, file);
+      } else {
+        await handleVirtualPcTask(text, file);
+      }
+      sendBtn.disabled = false;
+    };
   </script>
 </body>
 </html>
