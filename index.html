@@ -1,541 +1,1363 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>NEARIx</title>
-  <style>
-    :root {
-      --bg: #0a0d12;
-      --surface: #121721;
-      --surface-2: #19202e;
-      --border: #252f42;
-      --text: #eef3fb;
-      --muted: #8b9bb4;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --user-bubble: #1d293d;
-      --danger: #f87171;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      max-width: 820px;
-      margin: 0 auto;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 17px;
-      letter-spacing: 0.4px;
-    }
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    select, .icon-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .chat-box {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .msg {
-      max-width: 86%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      font-size: 14.5px;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: var(--user-bubble);
-      border: 1px solid #2b3c59;
-      border-bottom-right-radius: 4px;
-    }
-    .msg.ai {
-      align-self: flex-start;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-    }
-    .msg-meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .msg img {
-      max-width: 100%;
-      border-radius: 8px;
-      margin-top: 8px;
-      border: 1px solid var(--border);
-    }
-    .attachment-bar {
-      display: none;
-      padding: 8px 14px;
-      background: var(--surface-2);
-      border-top: 1px solid var(--border);
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      color: var(--accent);
-    }
-    .attachment-bar.active { display: flex; }
-    .composer {
-      padding: 10px 12px 14px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-    }
-    .input-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 10px;
-    }
-    .input-row:focus-within {
-      border-color: var(--accent);
-    }
-    textarea {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-size: 14.5px;
-      font-family: inherit;
-      resize: none;
-      max-height: 130px;
-      min-height: 24px;
-      line-height: 1.45;
-      outline: none;
-    }
-    .tool-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 18px;
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .tool-btn:hover { background: var(--surface-2); color: var(--text); }
-    .tool-btn.recording { color: var(--danger); background: rgba(248,113,113,0.15); }
-    .send-btn {
-      background: var(--accent);
-      color: #051019;
-      border: none;
-      border-radius: 9px;
-      padding: 0 14px;
-      height: 34px;
-      font-weight: 700;
-      font-size: 13.5px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 440px;
-      padding: 18px;
-      display: grid;
-      gap: 12px;
-    }
-    .modal h2 { font-size: 16px; }
-    .modal label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
-    .modal input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 13px;
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 4px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NEARIx</title>
+<style>
+:root[data-theme="dark"] {
+    --bg-main: #131314;
+    --bg-sidebar: #1e1f20;
+    --bg-surface: #282a2c;
+    --bg-hover: #333537;
+    --border: rgba(255, 255, 255, 0.08);
+    --text-primary: #e3e3e3;
+    --text-secondary: #c4c7c5;
+    --text-muted: #8e918f;
+    --accent: #e3e3e3;
+    --accent-text: #131314;
+    --code-bg: #0b0b0c;
+    --pill-active: #004a77;
+    --pill-active-text: #c2e7ff;
+    --pro-badge: #f59e0b;
+}
+
+:root[data-theme="light"] {
+    --bg-main: #ffffff;
+    --bg-sidebar: #f0f4f9;
+    --bg-surface: #f0f4f9;
+    --bg-hover: #e2e7ed;
+    --border: rgba(0, 0, 0, 0.07);
+    --text-primary: #1f1f1f;
+    --text-secondary: #444746;
+    --text-muted: #747775;
+    --accent: #1f1f1f;
+    --accent-text: #ffffff;
+    --code-bg: #1e1f20;
+    --pill-active: #d3e3fd;
+    --pill-active-text: #041e49;
+    --pro-badge: #d97706;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    display: flex;
+    height: 100dvh;
+    overflow: hidden;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+svg.icon {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.sidebar {
+    width: 272px;
+    background-color: var(--bg-sidebar);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+    z-index: 100;
+}
+
+.sidebar-header {
+    padding: 16px 18px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand-name {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--text-primary);
+}
+
+.user-profile-box {
+    margin: 12px 12px 4px 12px;
+    padding: 10px 14px;
+    background: var(--bg-surface);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.user-info {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.auth-action-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+}
+.auth-action-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.new-chat-btn {
+    margin: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 24px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.new-chat-btn:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.history-label {
+    padding: 12px 20px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.chat-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 20px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.chat-item:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.chat-item.active {
+    background-color: var(--pill-active);
+    color: var(--pill-active-text);
+    font-weight: 500;
+}
+
+.chat-item-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+}
+
+.del-chat-btn {
+    background: none;
+    border: none;
+    color: inherit;
+    padding: 2px 4px;
+    cursor: pointer;
+    opacity: 0.5;
+    display: flex;
+    align-items: center;
+}
+
+.del-chat-btn:hover { opacity: 1; }
+
+.sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.side-action-btn {
+    width: 100%;
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.15s, color 0.15s;
+}
+
+.side-action-btn:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.main-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+}
+
+.header {
+    height: 56px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.icon-btn:hover { background-color: var(--bg-surface); color: var(--text-primary); }
+.icon-btn.recording { color: #ef4444; background-color: rgba(239, 68, 68, 0.14); }
+
+.model-selector-wrap { position: relative; }
+
+.model-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    transition: background 0.15s;
+}
+
+.model-pill:hover { background-color: var(--bg-surface); }
+
+.model-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    width: 265px;
+    z-index: 150;
+    margin-top: 6px;
+    overflow: hidden;
+    flex-direction: column;
+}
+
+.model-dropdown.show { display: flex; }
+
+.model-option {
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text-primary);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.model-option:hover { background-color: var(--bg-hover); }
+.model-option.active { font-weight: 600; color: var(--pill-active-text); background-color: var(--pill-active); }
+
+.badge-pro {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--pro-badge);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background-color: #34a853; }
+.status-dot.pro { background-color: #f59e0b; }
+
+.messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.messages-inner {
+    max-width: 740px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-bottom: 24px;
+}
+
+.home-screen {
+    margin: auto;
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    padding: 0 8px;
+}
+
+.home-title { font-size: 32px; font-weight: 500; letter-spacing: -0.6px; line-height: 1.25; }
+
+.msg-row { display: flex; flex-direction: column; width: 100%; }
+.msg-row.user { align-items: flex-end; }
+.msg-row.user .msg-content {
+    background-color: var(--bg-surface);
+    padding: 12px 18px;
+    border-radius: 22px 22px 6px 22px;
+    max-width: 82%;
+    font-size: 15px;
+    line-height: 1.55;
+    word-break: break-word;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.msg-row.ai { align-items: flex-start; }
+.msg-row.ai .msg-content {
+    width: 100%;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-primary);
+    word-break: break-word;
+    overflow-x: hidden;
+    padding: 0 4px;
+}
+
+.file-attachment-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    margin-bottom: 4px;
+}
+
+.code-block-wrap {
+    background-color: var(--code-bg);
+    border-radius: 12px;
+    margin: 14px 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.04);
+    color: #9aa0a6;
+    font-size: 12px;
+}
+
+.copy-btn { background: none; border: none; color: #c4c7c5; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.copy-btn:hover { color: #ffffff; }
+.code-block-wrap pre { padding: 14px; overflow-x: auto; color: #e3e3e3; font-family: "Fira Code", Consolas, monospace; font-size: 13px; line-height: 1.5; }
+
+.composer-wrap { padding: 8px 16px 14px; background-color: var(--bg-main); position: relative; }
+.preview-bar {
+    display: none;
+    max-width: 740px;
+    margin: 0 auto 6px auto;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    align-items: center;
+    justify-content: space-between;
+}
+.preview-bar.show { display: flex; }
+
+.attach-popup {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 24px;
+    background-color: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    padding: 8px;
+    width: 210px;
+    z-index: 150;
+    margin-bottom: 8px;
+    flex-direction: column;
+    gap: 4px;
+}
+.attach-popup.show { display: flex; }
+
+.attach-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    text-align: left;
+    width: 100%;
+}
+.attach-option:hover { background-color: var(--bg-hover); }
+
+.composer-box {
+    max-width: 740px;
+    margin: 0 auto;
+    background-color: var(--bg-surface);
+    border-radius: 26px;
+    padding: 10px 14px 10px 14px;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    position: relative;
+}
+
+.attach-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s;
+}
+.attach-btn:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+
+.composer-box textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.5;
+    max-height: 160px;
+    min-height: 24px;
+    resize: none;
+    outline: none;
+    padding: 3px 0;
+}
+
+.send-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 0.15s, transform 0.1s;
+}
+.send-btn:disabled { opacity: 0.5; cursor: pointer; }
+
+.footer-note { text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+    background-color: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 400px;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.modal-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+.modal-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.5; }
+
+.input-group { margin-bottom: 14px; }
+.input-group label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.input-group select, .input-group input {
+    width: 100%;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    outline: none;
+}
+
+.error-msg { color: #ef4444; font-size: 12.5px; margin-top: 6px; display: none; }
+
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.btn-secondary { background: transparent; border: none; color: var(--text-secondary); padding: 9px 16px; border-radius: 20px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.btn-secondary:hover { background-color: var(--bg-hover); }
+.btn-primary { background: var(--accent); border: none; color: var(--accent-text); padding: 9px 18px; border-radius: 20px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+
+@media (max-width: 768px) {
+    .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand"><span class="dot"></span>NEARIx</div>
-      <div class="header-actions">
-        <select id="modeSelect" title="실행 모드">
-          <option value="vm">가상컴 작업 (GitHub)</option>
-          <option value="chat">빠른 대화 (직접 AI)</option>
-        </select>
-        <button id="settingsBtn" class="icon-btn" type="button">설정</button>
-      </div>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <span class="brand-name">NEARIx</span>
+        <button class="icon-btn" onclick="toggleSidebar()" aria-label="닫기">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+    </div>
+
+    <div class="user-profile-box" id="userProfileBox">
+        <div class="user-info" id="userInfoText">게스트 (비로그인)</div>
+        <button class="auth-action-btn" id="authActionBtn" onclick="openAuthModal()">로그인</button>
+    </div>
+
+    <button class="new-chat-btn" onclick="createNewSession()">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
+        <span>새 채팅</span>
+    </button>
+
+    <div class="history-label">최근 대화</div>
+    <div class="chat-list" id="chatList"></div>
+
+    <div class="sidebar-footer">
+        <button class="side-action-btn" onclick="openKeysModal()">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <span>API · GitHub 토큰 설정</span>
+        </button>
+        <button class="side-action-btn" onclick="toggleTheme()">
+            <svg class="icon" id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span id="themeText">라이트 모드</span>
+        </button>
+        <button class="side-action-btn" onclick="openLangSettings()">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+            <span>응답 언어 설정</span>
+        </button>
+    </div>
+</aside>
+
+<div class="main-wrap">
+    <header class="header">
+        <div class="header-left">
+            <button class="icon-btn" onclick="toggleSidebar()" aria-label="메뉴">
+                <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            </button>
+
+            <div class="model-selector-wrap">
+                <button class="model-pill" onclick="toggleModelDropdown()">
+                    <span class="status-dot" id="modelDot"></span>
+                    <span id="modelLabel">NEARIx · 가상컴</span>
+                    <svg class="icon" style="width:14px;height:14px;opacity:0.6;" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="model-dropdown" id="modelDropdown">
+                    <button class="model-option active" id="opt-vm" onclick="selectMode('vm')">
+                        <div>
+                            <div>NEARIx · 가상컴 (GitHub)</div>
+                            <div style="font-size:11px; color:var(--text-muted);">가상 리눅스·브라우저 작업 실행</div>
+                        </div>
+                    </button>
+                    <button class="model-option" id="opt-chat" onclick="selectMode('chat')">
+                        <div>
+                            <div>NEARIx · 빠른 대화 (Gemini)</div>
+                            <div style="font-size:11px; color:var(--text-muted);">즉시 답변·파일/이미지 분석</div>
+                        </div>
+                        <span class="badge-pro">FAST</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <button class="icon-btn" onclick="createNewSession()" aria-label="새 대화">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
+        </button>
     </header>
 
-    <div id="chatBox" class="chat-box">
-      <div class="msg ai">
-        <div class="msg-meta">NEARIx</div>
-        무엇을 실행할까요? 파일/이미지 첨부(+)와 음성 입력(마이크)을 지원합니다.
-      </div>
+    <div class="messages-area" id="messagesArea">
+        <div class="messages-inner" id="messagesInner"></div>
     </div>
 
-    <div id="attachmentBar" class="attachment-bar">
-      <span id="attachmentName">첨부된 파일 없음</span>
-      <button id="clearFileBtn" class="tool-btn" type="button" style="width:24px;height:24px;font-size:14px;">✕</button>
+    <div class="composer-wrap">
+        <div class="preview-bar" id="previewBar">
+            <span id="previewFileName">첨부된 파일: 없음</span>
+            <button onclick="clearAttachment()" style="background:transparent; border:none; color:var(--text-primary); cursor:pointer; font-size:16px;">✕</button>
+        </div>
+
+        <div class="attach-popup" id="attachPopup">
+            <button class="attach-option" onclick="triggerFileInput('image/*')">
+                <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span>사진 업로드</span>
+            </button>
+            <button class="attach-option" onclick="triggerFileInput('video/*')">
+                <svg class="icon" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+                <span>동영상 업로드</span>
+            </button>
+            <button class="attach-option" onclick="triggerFileInput('*/*')">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+                <span>파일 선택</span>
+            </button>
+        </div>
+
+        <input type="file" id="fileInput" style="display:none;" onchange="handleFileSelect(event)">
+
+        <div class="composer-box">
+            <button class="attach-btn" onclick="toggleAttachPopup()" aria-label="첨부">
+                <svg class="icon" style="width:20px;height:20px;stroke-width:2;" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            </button>
+
+            <textarea id="promptInput" rows="1" placeholder="무엇이든 물어보세요" oninput="checkInputAndResize(this)" onkeydown="handleKey(event)"></textarea>
+
+            <button class="icon-btn" id="micBtn" onclick="toggleVoiceInput()" aria-label="음성 입력" title="음성 입력">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            </button>
+
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="전송">
+                <svg class="icon" style="width:16px;height:16px;stroke-width:2.2;" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+            </button>
+        </div>
+        <div class="footer-note">NEARIx · 가상컴(GitHub Actions) & 빠른 대화</div>
     </div>
+</div>
 
-    <div class="composer">
-      <div class="input-row">
-        <input id="fileInput" type="file" hidden />
-        <button id="attachBtn" class="tool-btn" type="button" title="파일/이미지 첨부">+</button>
-        <textarea id="promptInput" rows="1" placeholder="NEARIx에게 명령 입력..."></textarea>
-        <button id="micBtn" class="tool-btn" type="button" title="음성 입력">🎤</button>
-        <button id="sendBtn" class="send-btn" type="button">전송</button>
-      </div>
+<div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+        <div class="modal-title" id="authModalTitle">로그인</div>
+        <div class="modal-desc" id="authModalDesc">계정에 로그인하여 대화 내역을 보관하세요.</div>
+
+        <div class="input-group">
+            <label>아이디</label>
+            <input type="text" id="authUsername" placeholder="아이디 입력" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label>비밀번호</label>
+            <input type="password" id="authPassword" placeholder="비밀번호 입력">
+        </div>
+        <div class="error-msg" id="authError">오류 메시지</div>
+
+        <div class="modal-footer" style="justify-content: space-between; align-items: center;">
+            <button class="btn-secondary" id="authToggleModeBtn" onclick="toggleAuthMode()" style="padding:0;">회원가입하기</button>
+            <div style="display:flex; gap:8px;">
+                <button class="btn-secondary" onclick="closeAuthModal()">취소</button>
+                <button class="btn-primary" id="authSubmitBtn" onclick="handleAuthSubmit()">로그인</button>
+            </div>
+        </div>
     </div>
-  </div>
+</div>
 
-  <div id="settingsModal" class="modal-backdrop">
-    <div class="modal">
-      <h2>NEARIx 연결 설정</h2>
-      <div>
-        <label>GitHub Token (가상컴 실행·파일 업로드용)</label>
-        <input id="ghTokenInput" type="password" placeholder="ghp_... 또는 github_pat_..." />
-      </div>
-      <div>
-        <label>Gemini API Key (빠른 대화 모드용, 선택)</label>
-        <input id="geminiKeyInput" type="password" placeholder="AIza... 또는 AQ..." />
-      </div>
-      <div>
-        <label>사용자 이름 (가족 구분용, 선택)</label>
-        <input id="userNameInput" type="text" placeholder="예: 나, 엄마, 아빠" />
-      </div>
-      <div class="modal-actions">
-        <button id="closeModalBtn" class="icon-btn" type="button">닫기</button>
-        <button id="saveSettingsBtn" class="send-btn" type="button">저장</button>
-      </div>
+<div class="modal-overlay" id="keysModal">
+    <div class="modal-box">
+        <div class="modal-title">API · GitHub 토큰 설정</div>
+        <div class="modal-desc">
+            입력한 키와 토큰은 이 브라우저에만 저장됩니다.
+        </div>
+        <div class="input-group">
+            <label>GitHub Token (가상컴 Issue 생성·파일 업로드용)</label>
+            <input type="password" id="ghTokenInput" placeholder="ghp_... 또는 github_pat_...">
+        </div>
+        <div class="input-group">
+            <label>Gemini API Key (빠른 대화 모드용)</label>
+            <input type="password" id="geminiKeyInput" placeholder="Gemini API 키 입력">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeKeysModal()">취소</button>
+            <button class="btn-primary" onclick="saveKeys()">저장</button>
+        </div>
     </div>
-  </div>
+</div>
 
-  <script>
-    const OWNER = "NEURIXai1";
-    const REPO = "NEARIX";
+<div class="modal-overlay" id="langModal">
+    <div class="modal-box">
+        <div class="modal-title">응답 언어 설정</div>
+        <div class="input-group">
+            <label>기본 출력 언어</label>
+            <select id="langSelect">
+                <option value="ko">한국어 (Fluent Korean)</option>
+                <option value="en">영어 (English)</option>
+                <option value="auto">자유 (Auto)</option>
+            </select>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeLangSettings()">취소</button>
+            <button class="btn-primary" onclick="saveLangSettings()">저장</button>
+        </div>
+    </div>
+</div>
 
-    const chatBox = document.getElementById("chatBox");
-    const promptInput = document.getElementById("promptInput");
-    const fileInput = document.getElementById("fileInput");
-    const attachBtn = document.getElementById("attachBtn");
-    const attachmentBar = document.getElementById("attachmentBar");
-    const attachmentName = document.getElementById("attachmentName");
-    const clearFileBtn = document.getElementById("clearFileBtn");
-    const micBtn = document.getElementById("micBtn");
-    const sendBtn = document.getElementById("sendBtn");
-    const modeSelect = document.getElementById("modeSelect");
+<script>
+const OWNER = "NEURIXai1";
+const REPO = "NEARIX";
 
-    const settingsModal = document.getElementById("settingsModal");
-    const settingsBtn = document.getElementById("settingsBtn");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
-    const ghTokenInput = document.getElementById("ghTokenInput");
-    const geminiKeyInput = document.getElementById("geminiKeyInput");
-    const userNameInput = document.getElementById("userNameInput");
+let currentUser = JSON.parse(localStorage.getItem('nearix_current_user') || 'null');
+let config = {
+    mode: localStorage.getItem('nearix_mode') || 'vm',
+    lang: localStorage.getItem('nearix_lang') || 'ko',
+    ghToken: localStorage.getItem('nearix_gh_token') || '',
+    geminiKey: localStorage.getItem('nearix_gemini_key') || ''
+};
 
-    let attachedFile = null;
+let sessions = [];
+let currentSessionId = null;
+let attachedFile = null;
+let isRegisterMode = false;
 
-    function loadSettings() {
-      ghTokenInput.value = localStorage.getItem("nearix_gh_token") || "";
-      geminiKeyInput.value = localStorage.getItem("nearix_gemini_key") || "";
-      userNameInput.value = localStorage.getItem("nearix_user_name") || "";
-    }
-    loadSettings();
+const SUN_ICON = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+const MOON_ICON = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
 
-    settingsBtn.onclick = () => settingsModal.classList.add("open");
-    closeModalBtn.onclick = () => settingsModal.classList.remove("open");
-    saveSettingsBtn.onclick = () => {
-      localStorage.setItem("nearix_gh_token", ghTokenInput.value.trim());
-      localStorage.setItem("nearix_gemini_key", geminiKeyInput.value.trim());
-      localStorage.setItem("nearix_user_name", userNameInput.value.trim());
-      settingsModal.classList.remove("open");
-      addMessage("ai", "설정이 브라우저에 저장되었습니다.");
-    };
+function init() {
+    const savedTheme = localStorage.getItem('nearix_theme') || 'dark';
+    applyTheme(savedTheme);
+    loadUserSessions();
+    updateUserUI();
+    updateModeUI();
 
-    function addMessage(role, text, imageUrl = null) {
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      const meta = document.createElement("div");
-      meta.className = "msg-meta";
-      meta.textContent = role === "user" ? (userNameInput.value.trim() || "나") : "NEARIx";
-      div.appendChild(meta);
-
-      const content = document.createElement("div");
-      content.textContent = text;
-      div.appendChild(content);
-
-      if (imageUrl) {
-        const img = document.createElement("img");
-        img.src = imageUrl;
-        div.appendChild(img);
-      }
-
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
-      return content;
-    }
-
-    promptInput.addEventListener("input", () => {
-      promptInput.style.height = "auto";
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 130) + "px";
-    });
-
-    attachBtn.onclick = () => fileInput.click();
-    fileInput.onchange = () => {
-      if (fileInput.files && fileInput.files[0]) {
-        attachedFile = fileInput.files[0];
-        attachmentName.textContent = `첨부: ${attachedFile.name} (${Math.round(attachedFile.size / 1024)}KB)`;
-        attachmentBar.classList.add("active");
-      }
-    };
-    clearFileBtn.onclick = () => {
-      attachedFile = null;
-      fileInput.value = "";
-      attachmentBar.classList.remove("active");
-    };
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
-      recognition.lang = "ko-KR";
-      recognition.interimResults = false;
-
-      micBtn.onclick = () => {
-        try {
-          recognition.start();
-          micBtn.classList.add("recording");
-        } catch (e) {}
-      };
-      recognition.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        promptInput.value = (promptInput.value ? promptInput.value + " " : "") + transcript;
-        promptInput.dispatchEvent(new Event("input"));
-      };
-      recognition.onend = () => micBtn.classList.remove("recording");
-      recognition.onerror = () => micBtn.classList.remove("recording");
+    if (sessions.length === 0) {
+        createNewSession(false);
     } else {
-      micBtn.onclick = () => addMessage("ai", "이 브라우저는 음성 인식을 지원하지 않습니다.");
+        loadSession(sessions[0].id);
+    }
+    renderSidebar();
+}
+
+function loadUserSessions() {
+    if (currentUser) {
+        sessions = JSON.parse(localStorage.getItem(`nearix_sessions_${currentUser.username}`) || '[]');
+    } else {
+        sessions = JSON.parse(sessionStorage.getItem('nearix_guest_sessions') || '[]');
+    }
+}
+
+function saveSessions() {
+    if (currentUser) {
+        localStorage.setItem(`nearix_sessions_${currentUser.username}`, JSON.stringify(sessions));
+    } else {
+        sessionStorage.setItem('nearix_guest_sessions', JSON.stringify(sessions));
+    }
+    renderSidebar();
+}
+
+function updateUserUI() {
+    const infoText = document.getElementById('userInfoText');
+    const authBtn = document.getElementById('authActionBtn');
+
+    if (currentUser) {
+        infoText.textContent = currentUser.username;
+        authBtn.textContent = '로그아웃';
+        authBtn.onclick = handleLogout;
+    } else {
+        infoText.textContent = '게스트 (비로그인)';
+        authBtn.textContent = '로그인';
+        authBtn.onclick = openAuthModal;
+    }
+}
+
+function openAuthModal() {
+    isRegisterMode = false;
+    document.getElementById('authModalTitle').textContent = '로그인';
+    document.getElementById('authModalDesc').textContent = '계정에 로그인하여 대화 내역을 보관하세요.';
+    document.getElementById('authSubmitBtn').textContent = '로그인';
+    document.getElementById('authToggleModeBtn').textContent = '회원가입하기';
+    document.getElementById('authUsername').value = '';
+    document.getElementById('authPassword').value = '';
+    document.getElementById('authError').style.display = 'none';
+    document.getElementById('authModal').classList.add('open');
+}
+
+function closeAuthModal() {
+    document.getElementById('authModal').classList.remove('open');
+}
+
+function toggleAuthMode() {
+    isRegisterMode = !isRegisterMode;
+    document.getElementById('authModalTitle').textContent = isRegisterMode ? '회원가입' : '로그인';
+    document.getElementById('authSubmitBtn').textContent = isRegisterMode ? '가입하기' : '로그인';
+    document.getElementById('authToggleModeBtn').textContent = isRegisterMode ? '로그인하기' : '회원가입하기';
+    document.getElementById('authError').style.display = 'none';
+}
+
+function handleAuthSubmit() {
+    const user = document.getElementById('authUsername').value.trim();
+    const pass = document.getElementById('authPassword').value.trim();
+    const errEl = document.getElementById('authError');
+
+    if (!user || !pass) {
+        errEl.textContent = '아이디와 비밀번호를 모두 입력해주세요.';
+        errEl.style.display = 'block';
+        return;
     }
 
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
+    let usersDB = JSON.parse(localStorage.getItem('nearix_users_db') || '{}');
+
+    if (isRegisterMode) {
+        if (usersDB[user]) {
+            errEl.textContent = '이미 존재하는 아이디입니다.';
+            errEl.style.display = 'block';
+            return;
+        }
+        usersDB[user] = { password: pass };
+        localStorage.setItem('nearix_users_db', JSON.stringify(usersDB));
+    } else {
+        if (!usersDB[user] || usersDB[user].password !== pass) {
+            errEl.textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
+            errEl.style.display = 'block';
+            return;
+        }
+    }
+
+    currentUser = { username: user };
+    localStorage.setItem('nearix_current_user', JSON.stringify(currentUser));
+    closeAuthModal();
+    loadUserSessions();
+    if (sessions.length === 0) createNewSession(false);
+    else loadSession(sessions[0].id);
+    updateUserUI();
+}
+
+function handleLogout() {
+    currentUser = null;
+    localStorage.removeItem('nearix_current_user');
+    loadUserSessions();
+    if (sessions.length === 0) createNewSession(false);
+    else loadSession(sessions[0].id);
+    updateUserUI();
+}
+
+function openKeysModal() {
+    document.getElementById('ghTokenInput').value = config.ghToken;
+    document.getElementById('geminiKeyInput').value = config.geminiKey;
+    document.getElementById('keysModal').classList.add('open');
+}
+
+function closeKeysModal() {
+    document.getElementById('keysModal').classList.remove('open');
+}
+
+function saveKeys() {
+    config.ghToken = document.getElementById('ghTokenInput').value.trim();
+    config.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+    localStorage.setItem('nearix_gh_token', config.ghToken);
+    localStorage.setItem('nearix_gemini_key', config.geminiKey);
+    closeKeysModal();
+}
+
+function updateModeUI() {
+    const label = document.getElementById('modelLabel');
+    const dot = document.getElementById('modelDot');
+    const optVm = document.getElementById('opt-vm');
+    const optChat = document.getElementById('opt-chat');
+
+    if (config.mode === 'chat') {
+        label.textContent = 'NEARIx · 빠른 대화';
+        dot.classList.add('pro');
+        optVm.classList.remove('active');
+        optChat.classList.add('active');
+    } else {
+        label.textContent = 'NEARIx · 가상컴';
+        dot.classList.remove('pro');
+        optChat.classList.remove('active');
+        optVm.classList.add('active');
+    }
+}
+
+function selectMode(mode) {
+    config.mode = mode;
+    localStorage.setItem('nearix_mode', mode);
+    document.getElementById('modelDropdown').classList.remove('show');
+    updateModeUI();
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('nearix_theme', theme);
+    const icon = document.getElementById('themeIcon');
+    const text = document.getElementById('themeText');
+    if (theme === 'dark') {
+        icon.innerHTML = SUN_ICON;
+        text.textContent = '라이트 모드';
+    } else {
+        icon.innerHTML = MOON_ICON;
+        text.textContent = '다크 모드';
+    }
+}
+
+function toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+
+function toggleModelDropdown() {
+    document.getElementById('modelDropdown').classList.toggle('show');
+    document.getElementById('attachPopup').classList.remove('show');
+}
+
+function toggleAttachPopup() {
+    document.getElementById('attachPopup').classList.toggle('show');
+    document.getElementById('modelDropdown').classList.remove('show');
+}
+
+function triggerFileInput(acceptType) {
+    const fi = document.getElementById('fileInput');
+    fi.accept = acceptType;
+    fi.click();
+    document.getElementById('attachPopup').classList.remove('show');
+}
+
+function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) {
+        attachedFile = file;
+        document.getElementById('previewFileName').textContent = `첨부됨: ${file.name}`;
+        document.getElementById('previewBar').classList.add('show');
+    }
+}
+
+function clearAttachment() {
+    attachedFile = null;
+    document.getElementById('previewBar').classList.remove('show');
+    document.getElementById('fileInput').value = '';
+}
+
+function toggleVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert('이 브라우저는 음성 인식을 지원하지 않습니다.');
+        return;
+    }
+    const micBtn = document.getElementById('micBtn');
+    const recognition = new SpeechRecognition();
+    recognition.lang = config.lang === 'en' ? 'en-US' : 'ko-KR';
+    recognition.interimResults = false;
+
+    micBtn.classList.add('recording');
+    recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        const input = document.getElementById('promptInput');
+        input.value = (input.value ? input.value + ' ' : '') + transcript;
+        checkInputAndResize(input);
+    };
+    recognition.onend = () => micBtn.classList.remove('recording');
+    recognition.onerror = () => micBtn.classList.remove('recording');
+    try {
+        recognition.start();
+    } catch (e) {
+        micBtn.classList.remove('recording');
+    }
+}
+
+function createNewSession(closeMobile = true) {
+    const id = Date.now().toString();
+    sessions.unshift({ id: id, title: '새 채팅', messages: [] });
+    saveSessions();
+    loadSession(id);
+    if (closeMobile && window.innerWidth <= 768) {
+        document.getElementById('sidebar').classList.remove('open');
+    }
+}
+
+function deleteSession(e, id) {
+    e.stopPropagation();
+    sessions = sessions.filter(s => s.id !== id);
+    if (sessions.length === 0) createNewSession(false);
+    else {
+        saveSessions();
+        if (currentSessionId === id) loadSession(sessions[0].id);
+    }
+}
+
+function loadSession(id) {
+    currentSessionId = id;
+    renderSidebar();
+    renderMessages();
+    if (window.innerWidth <= 768) {
+        document.getElementById('sidebar').classList.remove('open');
+    }
+}
+
+function renderSidebar() {
+    const list = document.getElementById('chatList');
+    list.innerHTML = '';
+    sessions.forEach(s => {
+        const item = document.createElement('div');
+        item.className = `chat-item ${s.id === currentSessionId ? 'active' : ''}`;
+        item.onclick = () => loadSession(s.id);
+        item.innerHTML = `
+            <span class="chat-item-title">${escapeHtml(s.title)}</span>
+            <button class="del-chat-btn" onclick="deleteSession(event, '${s.id}')" aria-label="삭제">
+                <svg class="icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        `;
+        list.appendChild(item);
+    });
+}
+
+function renderMessages() {
+    const inner = document.getElementById('messagesInner');
+    const session = sessions.find(s => s.id === currentSessionId);
+    inner.innerHTML = '';
+
+    if (!session || session.messages.length === 0) {
+        inner.innerHTML = `<div class="home-screen"><div class="home-title">무엇이든 물어보세요</div></div>`;
+        return;
+    }
+
+    session.messages.forEach(m => appendMessageDOM(m.role, m.content, m.file));
+    scrollToBottom();
+}
+
+function appendMessageDOM(role, text, fileObj) {
+    const inner = document.getElementById('messagesInner');
+    const home = inner.querySelector('.home-screen');
+    if (home) home.remove();
+
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+
+    if (role === 'user') {
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'msg-content';
+        if (fileObj) {
+            contentDiv.innerHTML += `<div class="file-attachment-card"><span>파일:</span> <span>${escapeHtml(fileObj.name)}</span></div>`;
+        }
+        if (text) {
+            const textSpan = document.createElement('span');
+            textSpan.textContent = text;
+            contentDiv.appendChild(textSpan);
+        }
+        row.appendChild(contentDiv);
+        inner.appendChild(row);
+        return null;
+    } else {
+        row.innerHTML = `<div class="msg-content"></div>`;
+        inner.appendChild(row);
+        const contentEl = row.querySelector('.msg-content');
+        contentEl.innerHTML = parseMarkdown(text);
+        return contentEl;
+    }
+}
+
+function parseMarkdown(text) {
+    let html = escapeHtml(text || '');
+    html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (match, lang, code) => {
+        return `
+            <div class="code-block-wrap">
+                <div class="code-header">
+                    <span>${lang || 'code'}</span>
+                    <button class="copy-btn" onclick="copyCode(this)">복사</button>
+                </div>
+                <pre><code>${code}</code></pre>
+            </div>
+        `;
+    });
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\n/g, '<br>');
+    return html;
+}
+
+function copyCode(btn) {
+    const code = btn.closest('.code-block-wrap').querySelector('code').innerText;
+    navigator.clipboard.writeText(code);
+    btn.textContent = '복사됨';
+    setTimeout(() => btn.textContent = '복사', 1500);
+}
+
+function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[m]);
+}
+
+function checkInputAndResize(el) {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+}
+
+function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+}
+
+function scrollToBottom() {
+    const area = document.getElementById('messagesArea');
+    area.scrollTop = area.scrollHeight;
+}
+
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onload = () => resolve(reader.result.split(',')[1]);
         reader.onerror = reject;
         reader.readAsDataURL(file);
-      });
-    }
+    });
+}
 
-    async function uploadFileToRepo(file, ghToken) {
-      const b64 = await fileToBase64(file);
-      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const path = `uploads/${safeName}`;
-      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
-        method: "PUT",
+async function uploadFileToRepo(file, ghToken) {
+    const b64 = await fileToBase64(file);
+    const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+    const path = `uploads/${safeName}`;
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
+        method: 'PUT',
         headers: {
-          "Authorization": `Bearer ${ghToken}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
+            'Authorization': `Bearer ${ghToken}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          message: `upload: ${safeName}`,
-          content: b64
-        })
-      });
-      if (!res.ok) {
+        body: JSON.stringify({ message: `upload: ${safeName}`, content: b64 })
+    });
+    if (!res.ok) {
         const err = await res.json();
         throw new Error(`파일 업로드 실패: ${err.message}`);
-      }
-      return path;
     }
+    return path;
+}
 
-    async function pollIssueReply(issueNumber, ghToken, targetNode) {
-      for (let i = 0; i < 36; i++) {
+async function pollIssueReply(issueNumber, ghToken, contentEl) {
+    for (let i = 0; i < 36; i++) {
         await new Promise(r => setTimeout(r, 5000));
         const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/issues/${issueNumber}/comments`, {
-          headers: {
-            "Authorization": `Bearer ${ghToken}`,
-            "Accept": "application/vnd.github+json"
-          }
+            headers: {
+                'Authorization': `Bearer ${ghToken}`,
+                'Accept': 'application/vnd.github+json'
+            }
         });
         if (res.ok) {
-          const comments = await res.json();
-          if (comments.length > 0) {
-            const latest = comments[comments.length - 1];
-            targetNode.textContent = latest.body;
-            chatBox.scrollTop = chatBox.scrollHeight;
-            return;
-          }
+            const comments = await res.json();
+            if (comments.length > 0) {
+                const replyText = comments[comments.length - 1].body;
+                contentEl.innerHTML = parseMarkdown(replyText);
+                scrollToBottom();
+                return replyText;
+            }
         }
-        targetNode.textContent = `가상컴에서 NEARIx 작업 실행 중... (${(i + 1) * 5}초 경과)`;
-      }
-      targetNode.textContent = `시간 초과: GitHub Issues #${issueNumber} 또는 Actions 탭에서 직접 확인하세요.`;
+        contentEl.innerHTML = parseMarkdown(`가상컴에서 NEARIx 실행 중... (${(i + 1) * 5}초 경과)`);
+        scrollToBottom();
     }
+    const timeoutMsg = `시간 초과: GitHub Issues #${issueNumber} 또는 Actions 탭에서 확인하세요.`;
+    contentEl.innerHTML = parseMarkdown(timeoutMsg);
+    return timeoutMsg;
+}
 
-    async function handleQuickChat(text, file) {
-      const apiKey = localStorage.getItem("nearix_gemini_key");
-      if (!apiKey) {
-        addMessage("ai", "우측 상단 [설정]에서 Gemini API Key를 먼저 입력하세요.");
-        return;
-      }
-      const replyNode = addMessage("ai", "생각 중...");
-      const parts = [];
-      if (file) {
+async function runGeminiDirect(text, file, contentEl) {
+    if (!config.geminiKey) {
+        const msg = '사이드바 하단 [API · GitHub 토큰 설정]에서 Gemini API Key를 먼저 입력하세요.';
+        contentEl.innerHTML = parseMarkdown(msg);
+        return msg;
+    }
+    const parts = [];
+    if (file) {
         const b64 = await fileToBase64(file);
-        parts.push({ inline_data: { mime_type: file.type || "application/octet-stream", data: b64 } });
-      }
-      if (text) parts.push({ text });
+        parts.push({ inline_data: { mime_type: file.type || 'application/octet-stream', data: b64 } });
+    }
+    if (text) parts.push({ text });
 
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: "당신은 간결하고 유능한 개인 AI 비서 NEARIx입니다." }] },
+    let langHint = '';
+    if (config.lang === 'ko') langHint = ' 한국어로 간결하고 명확하게 답하세요.';
+    else if (config.lang === 'en') langHint = ' Reply clearly in English.';
+
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(config.geminiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            systemInstruction: { parts: [{ text: `당신은 AI 비서 NEARIx입니다.${langHint}` }] },
             contents: [{ parts }]
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          replyNode.textContent = `API 오류: ${data.error?.message || res.status}`;
-        } else {
-          replyNode.textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || "(응답 없음)";
-        }
-      } catch (e) {
-        replyNode.textContent = `요청 실패: ${e.message}`;
-      }
+        })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || `API 오류 (${res.status})`);
+    const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || '(응답 없음)';
+    contentEl.innerHTML = parseMarkdown(replyText);
+    return replyText;
+}
+
+async function runGitHubAgent(text, file, contentEl) {
+    if (!config.ghToken) {
+        const msg = '가상컴 작업을 실행하려면 사이드바 하단 [API · GitHub 토큰 설정]에서 GitHub Token을 입력하세요.';
+        contentEl.innerHTML = parseMarkdown(msg);
+        return msg;
+    }
+    let uploadedPath = '';
+    if (file) {
+        contentEl.innerHTML = parseMarkdown(`파일(${file.name}) 업로드 중...`);
+        uploadedPath = await uploadFileToRepo(file, config.ghToken);
     }
 
-    async function handleVirtualPcTask(text, file) {
-      const ghToken = localStorage.getItem("nearix_gh_token");
-      const sender = localStorage.getItem("nearix_user_name");
-      if (!ghToken) {
-        addMessage("ai", "가상컴 작업을 바로 실행하려면 우측 상단 [설정]에서 GitHub Token을 입력하세요.");
-        return;
-      }
-      const statusNode = addMessage("ai", "가상컴 작업 요청 전송 중...");
-      try {
-        let uploadedPath = "";
-        if (file) {
-          statusNode.textContent = `첨부 파일(${file.name}) 업로드 중...`;
-          uploadedPath = await uploadFileToRepo(file, ghToken);
-        }
+    const senderPrefix = currentUser ? `[${currentUser.username}] ` : '';
+    const title = senderPrefix + ((text || (file ? `${file.name} 처리` : '작업')).slice(0, 60));
+    const bodyLines = [];
+    if (text) bodyLines.push(text);
+    if (uploadedPath) bodyLines.push(`\n첨부 파일 경로: \`${uploadedPath}\``);
 
-        const title = (sender ? `[${sender}] ` : "") + (text.slice(0, 60) || `${file.name} 처리`);
-        const bodyLines = [];
-        if (text) bodyLines.push(text);
-        if (uploadedPath) bodyLines.push(`\n첨부 파일 경로: \`${uploadedPath}\` (저장소 루트 기준)`);
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/issues`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${config.ghToken}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ title, body: bodyLines.join('\n') })
+    });
+    const issue = await res.json();
+    if (!res.ok) throw new Error(issue.message || `이슈 생성 실패 (${res.status})`);
 
-        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/issues`, {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${ghToken}`,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ title, body: bodyLines.join("\n") })
-        });
-        const issue = await res.json();
-        if (!res.ok) {
-          statusNode.textContent = `작업 생성 실패: ${issue.message}`;
-          return;
-        }
-        statusNode.textContent = `가상컴 부팅 및 NEARIx 실행 대기 중 (#${issue.number})...`;
-        await pollIssueReply(issue.number, ghToken, statusNode);
-      } catch (e) {
-        statusNode.textContent = `오류: ${e.message}`;
-      }
+    contentEl.innerHTML = parseMarkdown(`가상컴 작업 시작 (#${issue.number})...`);
+    return await pollIssueReply(issue.number, config.ghToken, contentEl);
+}
+
+async function sendMessage() {
+    const input = document.getElementById('promptInput');
+    const text = input.value.trim();
+    if (!text && !attachedFile) return;
+
+    const currentFile = attachedFile;
+    input.value = '';
+    input.style.height = 'auto';
+    clearAttachment();
+    document.getElementById('attachPopup').classList.remove('show');
+    document.getElementById('modelDropdown').classList.remove('show');
+
+    const session = sessions.find(s => s.id === currentSessionId);
+    if (session.messages.length === 0) {
+        session.title = (text || (currentFile ? currentFile.name : '첨부파일')).slice(0, 26);
     }
 
-    sendBtn.onclick = async () => {
-      const text = promptInput.value.trim();
-      const file = attachedFile;
-      if (!text && !file) return;
+    const fileMeta = currentFile ? { name: currentFile.name } : null;
+    session.messages.push({ role: 'user', content: text, file: fileMeta });
+    saveSessions();
+    appendMessageDOM('user', text, fileMeta);
+    scrollToBottom();
 
-      let previewUrl = null;
-      if (file && file.type.startsWith("image/")) {
-        previewUrl = URL.createObjectURL(file);
-      }
-      addMessage("user", text || `(파일 첨부: ${file.name})`, previewUrl);
+    const contentEl = appendMessageDOM('ai', '응답 대기 중...', null);
+    scrollToBottom();
 
-      promptInput.value = "";
-      promptInput.style.height = "auto";
-      clearFileBtn.onclick();
-      sendBtn.disabled = true;
+    try {
+        const replyText = config.mode === 'chat'
+            ? await runGeminiDirect(text, currentFile, contentEl)
+            : await runGitHubAgent(text, currentFile, contentEl);
 
-      if (modeSelect.value === "chat") {
-        await handleQuickChat(text, file);
-      } else {
-        await handleVirtualPcTask(text, file);
-      }
-      sendBtn.disabled = false;
-    };
-  </script>
+        session.messages.push({ role: 'assistant', content: replyText });
+        saveSessions();
+        scrollToBottom();
+    } catch (err) {
+        contentEl.innerHTML = `<span style="color:#ef4444;">오류: ${escapeHtml(err.message)}</span>`;
+    }
+}
+
+function openLangSettings() {
+    document.getElementById('langSelect').value = config.lang;
+    document.getElementById('langModal').classList.add('open');
+}
+function closeLangSettings() { document.getElementById('langModal').classList.remove('open'); }
+function saveLangSettings() {
+    config.lang = document.getElementById('langSelect').value;
+    localStorage.setItem('nearix_lang', config.lang);
+    closeLangSettings();
+}
+
+window.onclick = function(event) {
+    if (!event.target.matches('.attach-btn') && !event.target.closest('.attach-btn *') && !event.target.closest('.attach-popup')) {
+        document.getElementById('attachPopup').classList.remove('show');
+    }
+    if (!event.target.matches('.model-pill') && !event.target.closest('.model-pill *') && !event.target.closest('.model-dropdown')) {
+        document.getElementById('modelDropdown').classList.remove('show');
+    }
+}
+
+init();
+</script>
 </body>
 </html>
