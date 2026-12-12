@@ -61,7 +61,7 @@ def run_visual_browser(goal: str, start_url: str, max_steps: int = 15) -> str:
             )
 
             res = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-2.5-flash-lite",
                 contents=[types.Part.from_bytes(data=img, mime_type="image/png"), prompt],
                 config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.1),
             )
