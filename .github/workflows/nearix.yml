@@ -1,0 +1,65 @@
+name: NEARIx Virtual PC
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "NEARIx에게 시킬 작업"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  nearix-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Virtual Display & Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb openbox python3-tk python3-dev
+          pip install google-genai playwright pyautogui pillow
+          playwright install chromium --with-deps
+
+      - name: Run NEARIx Agent
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SESSION_COOKIES_JSON: ${{ secrets.SESSION_COOKIES_JSON }}
+          USER_PROMPT: ${{ github.event.inputs.prompt || format('{0}\n{1}', github.event.issue.title, github.event.issue.body) }}
+        run: |
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x800x24" bash -c "openbox & sleep 1 && python nearix_agent.py"
+
+      - name: Upload Screenshots & Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nearix-output
+          path: |
+            result.md
+            final_screen.png
+
+      - name: Reply to Issue
+        if: github.event_name == 'issues'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.existsSync('result.md')
+              ? fs.readFileSync('result.md', 'utf8')
+              : '실행 로그를 확인해주세요.';
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: body.slice(0, 65000)
+            });
